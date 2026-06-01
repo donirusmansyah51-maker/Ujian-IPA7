@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UAS IPA Kelas 7 (Secure Exam Browser)</title>
+    <style>
+        :root {
+            --primary: #2b6cb0;
+            --primary-light: #ebf8ff;
+            --success: #38a169;
+            --danger: #e53e3e;
+            --gray: #718096;
+            --dark: #2d3748;
+            --light: #f7fafc;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #edf2f7;
+            color: var(--dark);
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            /* Mencegah seleksi teks */
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        header {
+            text-align: center;
+            border-bottom: 3px solid var(--primary);
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+
+        h1 { margin: 0; color: var(--primary); font-size: 24px; }
+        .meta-info { color: var(--gray); font-size: 14px; margin-top: 5px; }
+
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--primary-light);
+            padding: 15px;
+            border-radius: 8px;
+            font-weight: bold;
+            margin-bottom: 25px;
+            position: sticky;
+            top: 10px;
+            z-index: 100;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .question-card {
+            background: var(--light);
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+
+        .q-number {
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .badge {
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 20px;
+            color: white;
+        }
+        .badge.easy { background: var(--success); }
+        .badge.medium { background: #dd6b20; }
+        .badge.hard { background: var(--danger); }
+
+        .options-list {
+            list-style: none;
+            padding: 0;
+            margin: 15px 0 0 0;
+        }
+
+        .option-item {
+            margin-bottom: 10px;
+        }
+
+        .option-item label {
+            display: block;
+            padding: 12px 15px;
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .option-item label:hover {
+            background: var(--primary-light);
+            border-color: var(--primary);
+        }
+
+        .option-item input[type="radio"] {
+            margin-right: 10px;
+        }
+
+        .correct-ans { border-color: var(--success) !important; background-color: #f0fff4 !important; }
+        .wrong-ans { border-color: var(--danger) !important; background-color: #fff5f5 !important; }
+        
+        .rationale {
+            margin-top: 10px;
+            padding: 10px 15px;
+            background: #f7fafc;
+            border-left: 4px solid var(--primary);
+            font-size: 13px;
+            display: none;
+        }
+
+        .btn-submit {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-submit:hover { background: #2c5282; }
+
+        #result-box {
+            display: none;
+            background: #feebc8;
+            border: 2px solid #dd6b20;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        /* Overlay Pelanggaran */
+        #block-screen {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(229, 62, 62, 0.95);
+            color: white;
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            padding: 20px;
+        }
+    </style>
+</head>
+<body oncontextmenu="return false;"> <div id="block-screen">
+    <div>
+        ⚠️ UJIAN ANDA DIKUNCI DIKARENAKAN MELAKUKAN KECURANGAN!<br>
+        <span style="font-size: 16px; font-weight: normal;">Anda terdeteksi meninggalkan halaman ujian/membuka tab baru melewati batas maksimal.</span>
+    </div>
+</div>
+
+<div class="container">
+    <header>
+        <h1>UJIAN AKHIR SEMESTER II (SECURE SIMULATION)</h1>
+        <div class="meta-info">Materi: Ekologi & Tata Surya | Lembar Soal Terproteksi</div>
+        <div class="meta-info" style="color: var(--danger); font-weight: bold;">DILARANG PINDAH TAB / BUKA APLIKASI LAIN!</div>
+    </header>
+
+    <div class="quiz-header">
+        <div id="progress">Soal Terjawab: 0 / 30</div>
+        <div id="cheat-alert" style="color: var(--danger);">Pelanggaran: 0/3</div>
+        <div id="timer">Waktu: 60:00</div>
+    </div>
+
+    <div id="result-box"></div>
+
+    <form id="quiz-form">
+        <div id="questions-container"></div>
+        <button type="button" class="btn-submit" onclick="hitungSkor()">Selesai & Kirim Jawaban</button>
+    </form>
+</div>
+
+<script>
+    // Database 30 Soal
+    const bankSoalRaw = [
+        { diff: "easy", diffT: "Mudah", q: "Komponen abiotik dalam suatu ekosistem yang berperan penting sebagai sumber energi utama bagi proses fotosintesis tumbuhan adalah...", a: ["Air dan oksigen", "Cahaya matahari", "Cacing tanah dan bakteri", "Unsur hara tanah"], c: 1, r: "Cahaya matahari merupakan sumber energi eksternal utama yang diserap oleh klorofil untuk menggerakkan reaksi pembentukan senyawa organik." },
+        { diff: "easy", diffT: "Mudah", q: "Di bawah ini yang termasuk dalam kelompok organisme heterotrof di dalam sebuah ekosistem kolam adalah...", a: ["Tanaman teratai dan enceng gondok", "Ikan mas, kecebong, dan katak", "Fitoplankton dan alga hijau", "Lumut yang tumbuh di batu kolam"], c: 1, r: "Ikan, kecebong, dan katak tidak dapat memproduksi makanan sendiri (heterotrof) sehingga memakan makhluk hidup lain." },
+        { diff: "easy", diffT: "Mudah", q: "Pola interaksi antara tanaman anggrek yang menempel pada batang pohon mangga merupakan contoh dari bentuk simbiosis...", a: ["Mutualisme", "Parasitisme", "Komensalisme", "Amensalisme"], c: 2, r: "Komensalisme: Anggrek untung mendapat tempat hidup, sedangkan pohon mangga netral (tidak rugi/untung)." },
+        { diff: "easy", diffT: "Mudah", q: "Urutan taksonomi tumbuhan dari tingkatan yang paling tinggi (umum) ke tingkatan yang paling rendah (spesifik) adalah...", a: ["Kingdom - Filum - Kelas - Ordo - Famili - Genus - Spesies", "Kingdom - Divisi - Kelas - Ordo - Famili - Genus - Spesies", "Kingdom - Kelas - Divisi - Ordo - Famili - Genus - Spesies", "Kingdom - Divisi - Ordo - Kelas - Famili - Genus - Spesies"], c: 1, r: "Urutan takson tumbuhan: Kingdom, Divisi, Kelas, Ordo, Famili, Genus, Spesies. Catatan: Filum hanya untuk hewan." },
+        { diff: "easy", diffT: "Mudah", q: "Berdasarkan sistem tata nama ganda (Binomial Nomenclature), penulisan nama ilmiah untuk tanaman padi yang paling tepat di bawah ini adalah...", a: ["Oryza Sativa", "Oryza sativa", "<i>Oryza sativa</i>", "ORYZA SATIVA"], c: 2, r: "Aturan: Kata pertama kapital, kata kedua huruf kecil, dan dicetak miring jika diketik komputer." },
+        { diff: "easy", diffT: "Mudah", q: "Planet di dalam tata surya kita yang dijuluki sebagai 'Planet Merah' karena permukaan tanahnya kaya akan senyawa besi oksida (karat) adalah...", a: ["Venus", "Mars", "Jupiter", "Saturnus"], c: 1, r: "Mars kaya akan kandungan besi oksida di permukaannya, memancarkan rona kemerahan yang khas." },
+        { diff: "easy", diffT: "Mudah", q: "Kelompok planet di bawah ini yang seluruh anggotanya dikategorikan ke dalam kelompok Planet Luar (Jovian Planets) adalah...", a: ["Merkurius, Venus, Bumi, dan Mars", "Mars, Jupiter, Saturnus, dan Uranus", "Jupiter, Saturnus, Uranus, dan Neptunus", "Venus, Bumi, Mars, dan Jupiter"], c: 2, r: "Planet luar berada di luar sabuk asteroid dan bermassa gas besar: Jupiter, Saturnus, Uranus, Neptunus." },
+        { diff: "easy", diffT: "Mudah", q: "Salah satu fenomena alam yang terjadi di bumi akibat dari gerakan Revolusi Bumi (Bumi mengelilingi Matahari) adalah...", a: ["Terjadinya pergantian siang dan malam secara bergantian", "Adanya perbedaan waktu di berbagai wilayah bujur bumi", "Gerak semu harian matahari dari timur ke barat", "Terjadinya perubahan musim dan gerak semu tahunan matahari"], c: 3, r: "Revolusi Bumi dikombinasikan dengan kemiringan sumbu bumi mengakibatkan terjadinya pergantian musim di belahan dunia." },
+        { diff: "easy", diffT: "Mudah", q: "Benda langit berukuran kecil yang mengorbit Matahari dan membentuk jalur sabuk raksasa yang terletak di antara orbit planet Mars dan Jupiter adalah...", a: ["Komet", "Asteroid", "Meteoroid", "Satelit alami"], c: 1, r: "Sabuk asteroid terletak di antara orbit Mars and Jupiter, berisi jutaan pecahan batuan sisa pembentukan tata surya." },
+        { diff: "easy", diffT: "Mudah", q: "Waktu yang diperlukan oleh planet Bumi untuk menyelesaikan satu kali putaran penuh pada porosnya sendiri (Kala Rotasi Bumi) adalah...", a: ["29,5 hari", "365,25 hari", "24 jam (atau tepatnya 23 jam 56 menit)", "12 jam"], c: 2, r: "Rotasi bumi memerlukan waktu 24 jam dan memicu fenomena siklus harian siang dan malam." },
+        { diff: "easy", diffT: "Mudah", q: "Fenomena alam berupa kilatan cahaya yang melesat di langit malam (bintang jatuh) terjadi ketika batuan ruang angkasa terbakar di atmosfer. Benda yang sedang terbakar ini disebut...", a: ["Meteoroid", "Meteor", "Meteorit", "Asteroid mini"], c: 1, r: "Meteor adalah kilatan cahaya saat batuan terbakar di atmosfer. Meteoroid saat di angkasa, Meteorit saat menabrak bumi." },
+        { diff: "medium", diffT: "Sedang", q: "Pola interaksi kompetisi antarmakhluk hidup di dalam suatu ekosistem padang rumput dapat ditunjukkan oleh hubungan antara...", a: ["Kelinci yang memakan rumput di ladang", "Singa dan hyena yang memperebutkan wilayah berburu rusa", "Kutu yang hidup di kulit kerbau", "Burung jalak yang bertengger memakan kutu di punggung kerbau"], c: 1, r: "Kompetisi terwujud jika dua spesies memperebutkan satu jenis sumber daya alam yang sama dan terbatas." },
+        { diff: "medium", diffT: "Sedang", q: "Perhatikan rantai makanan berikut: Rumput -> Belalang -> Katak -> Ular. Jika populasi katak mendadak mengalami penurunan drastis akibat perburuan, dampak langsungnya adalah...", a: ["Populasi ular meningkat dan belalang menurun", "Populasi ular menurun dan belalang meningkat", "Populasi rumput tumbuh subur berlipat ganda", "Populasi belalang dan ular sama-sama berkurang"], c: 1, r: "Ular diturunkan karena kehilangan pakan (katak), belalang melonjak karena predatornya (katak) hilang." },
+        { diff: "medium", diffT: "Sedang", q: "Aktivitas manusia modern di bawah ini yang menjadi pemicu utama meningkatnya konsentrasi gas rumah kaca di atmosfer sehingga memicu pemanasan global adalah...", a: ["Melakukan penanaman sejuta pohon di kawasan kota", "Peralihan penggunaan bahan bakar fosil ke energi surya", "Pembakaran area hutan secara masif untuk pembukaan lahan", "Mengolah limbah organik pasar menjadi pupuk organik cair"], c: 2, r: "Pembakaran hutan menghasilkan emisi gas CO2 raksasa sekaligus merusak agen absorber karbon utama bumi." },
+        { diff: "medium", diffT: "Sedang", q: "Planet Venus memiliki suhu permukaan yang jauh lebih panas daripada planet Merkurius, meskipun jarak Merkurius lebih dekat ke Matahari. Alasan utamanya adalah...", a: ["Venus memiliki inti besi cair yang sangat aktif memancarkan panas", "Atmosfer Venus sangat tebal dan didominasi oleh gas karbon dioksida", "Venus berputar sangat cepat pada porosnya", "Jarak Venus ke matahari selalu berubah-ubah secara ekstrem"], c: 1, r: "Atmosfer tebal CO2 di Venus menciptakan efek rumah kaca ekstrem yang mengurung panas matahari secara permanen." },
+        { diff: "medium", diffT: "Sedang", q: "Mengapa sebuah wilayah di bumi dapat mengalami fenomena gerhana matahari total?", a: ["Bumi berada di antara Matahari dan Bulan dalam satu garis lurus", "Bulan berada di antara Matahari dan Bumi dalam satu garis lurus", "Matahari berada di antara Bumi dan Bulan dalam satu garis lurus", "Bulan memasuki wilayah bayangan penumbra Bumi"], c: 1, r: "Gerhana matahari terjadi saat posisi bulan berada tepat di antara matahari dan bumi, menutup berkas cahaya surya." },
+        { diff: "medium", diffT: "Sedang", q: "Karakteristik utama yang membedakan tumbuhan lumut (Bryophyta) dengan tumbuhan paku (Pteridophyta) adalah...", a: ["Tumbuhan paku bereproduksi dengan spora, sedangkan lumut dengan biji", "Tumbuhan paku sudah memiliki pembuluh angkut sejati, sedangkan lumut belum", "Tumbuhan lumut berwarna hijau karena berklorofil, sedangkan paku tidak", "Tumbuhan lumut mengalami metagenesis, sedangkan paku tidak"], c: 1, r: "Paku termasuk Tracheophyta (tumbuhan berpembuluh xilem/floem), sedangkan lumut termasuk Atracheophyta." },
+        { diff: "medium", diffT: "Sedang", q: "Kelompok hewan berikut ini yang seluruh anggotanya diklasifikasikan ke dalam kelompok hewan tidak bertulang belakang (Invertebrata) adalah...", a: ["Cacing tanah, ubur-ubur, lalat, dan kepiting", "Katak, ikan lele, kadal, dan burung pipit", "Ular, siput, cumi-cumi, dan udang", "Tikus, kelelawar, lintah, dan bintang laut"], c: 0, r: "Cacing, ubur-ubur, lalat, dan kepiting tidak memiliki kolumna vertebralis (tulang belakang)." },
+        { diff: "medium", diffT: "Sedang", q: "Sebuah ekosistem dikatakan memiliki tingkat ketahanan (resiliensi) yang stabil dan seimbang jika...", a: ["Hanya terdapat satu jenis produsen dan satu jenis konsumen saja", "Memiliki keanekaragaman hayati yang tinggi dengan jaring-jaring makanan yang kompleks", "Jumlah populasi konsumen jauh lebih banyak daripada populasi produsen", "Komponen abiotiknya terus-menerus berkurang dari waktu ke waktu"], c: 1, r: "Keanekaragaman tinggi memberikan opsi jalur energi alternatif, menjaga kestabilan andai ada rantai yang terputus." },
+        { diff: "medium", diffT: "Sedang", q: "Pasang surut air laut yang terjadi di permukaan bumi dipengaruhi secara dominan oleh gaya tarik gravitasi dari...", a: ["Mars dan Venus", "Bulan dan Matahari", "Jupiter dan Saturnus", "Komet dan Asteroid"], c: 1, r: "Gravitasi Bulan (karena jaraknya dekat) dan Matahari (karena massanya besar) menarik massa air laut bumi." },
+        { diff: "medium", diffT: "Sedang", q: "Tumbuhan paku tanduk rusa yang menempel tinggi di batang pohon kelapa menunjukkan bentuk interaksi komensalisme karena...", a: ["Paku tanduk rusa mengisap cairan nutrisi internal dari pohon kelapa", "Paku tanduk rusa untung mendapat tempat hidup, sementara pohon kelapa tidak terpengaruh", "Pohon kelapa memperoleh perlindungan dari serangan serangga", "Kedua tanaman saling berbagi zat hara yang diserap bersama"], c: 1, r: "Paku tanduk rusa bersifat epifit, menempel tanpa mengambil zat makanan dari tubuh pohon kelapa." },
+        { diff: "medium", diffT: "Sedang", q: "Di dalam pengelompokan lima kingdom, organisme uniseluler yang tidak memiliki membran inti sel (Prokariotik), seperti bakteri, dimasukkan ke kingdom...", a: ["Monera", "Protista", "Fungi", "Plantae"], c: 0, r: "Monera diisi spesifik oleh makhluk hidup prokariotik yang materi genetik selnya belum diselubungi membran inti." },
+        { diff: "medium", diffT: "Sedang", q: "Penanggalan Tahun Hijriah (Komariah) yang berjumlah sekitar 354 hari dalam setahun dihitung berdasarkan dasar astronomis berupa...", a: ["Waktu yang dibutuhkan Bumi untuk mengelilingi Matahari", "Waktu siklus periodik Bulan mengelilingi Bumi (Revolusi Bulan)", "Waktu perputaran matahari pada poros rotasinya sendiri", "Waktu pergerakan sistem tata surya mengitari galaksi"], c: 1, r: "Tahun Komariah/Hijriah dihitung berbasis periode revolusi bulan mengitari bumi (siklus sinodis ~29.5 hari)." },
+        { diff: "medium", diffT: "Sedang", q: "Kelompok planet berikut yang semuanya dikategorikan sebagai Planet Kebumian (Terrestrial Planets) karena strukturnya padat berbatu adalah...", a: ["Merkurius, Venus, Bumi, dan Mars", "Jupiter, Saturnus, Uranus, dan Neptunus", "Mars, Jupiter, Uranus, dan Neptunus", "Merkurius, Bumi, Saturnus, dan Pluto"], c: 0, r: "Planet terestrial berstruktur batuan keras padat: Merkurius, Venus, Bumi, dan Mars." },
+        { diff: "medium", diffT: "Sedang", q: "Jika sebuah wilayah bumi mengalami posisi di mana belahan bumi utara condong dan miring ke arah Matahari, maka belahan utara tersebut mengalami musim...", a: ["Dingin", "Panas", "Gugur", "Penghujan"], c: 1, r: "Bagian bumi yang condong menghadap matahari menerima sinar lebih tegak lurus dan lama, memicu musim panas." },
+        { diff: "medium", diffT: "Sedang", q: "Lapisan atmosfer luar matahari yang tipis, memiliki suhu jutaan derajat celcius, dan tampak sebagai mahkota keperakan saat Gerhana Matahari Total adalah...", a: ["Inti Matahari", "Fotosfer", "Kromosfer", "Korona"], c: 3, r: "Korona merupakan lapisan terluar atmosfer matahari, terlihat menyerupai mahkota saat lingkaran fotosfer tertutup bulan." },
+        { diff: "hard", diffT: "Sukar", q: "Di dalam sebuah piramida energi, jumlah total energi kimia yang tersedia pada tingkat trofik puncak selalu paling sedikit. Alasan ilmiahnya adalah...", a: ["Konsumen puncak memiliki laju metabolisme yang sangat lambat", "Hanya sekitar 10% energi yang dapat ditransfer ke tingkat trofik berikutnya di atasnya", "Produsen menyerap energi matahari dalam jumlah yang sangat kecil", "Konsumen puncak langsung mengonsumsi energi dari tumbuhan tanpa perantara"], c: 1, r: "Hukum 10% Ekologi: Sebagian besar energi (90%) terdisipasi sebagai panas metabolisme dan tak dapat dialirkan ke trofik atas." },
+        { diff: "hard", diffT: "Sukar", q: "Komet sering disebut sebagai 'Bintang Berbuntut'. Arah ekor komet ketika bergerak mengorbit di sistem tata surya diatur oleh prinsip...", a: ["Ekor komet selalu menunjuk ke arah planet terbesar, yaitu Jupiter", "Ekor komet selalu mengarah menjauhi Matahari karena dorongan angin surya", "Ekor komet selalu menghadap ke arah bumi karena efek optik pengamat", "Ekor komet selalu sejajar dengan garis lintasan orbit pergerakannya"], c: 1, r: "Ekor komet terbentuk dari penguapan es yang terdorong oleh tekanan radiasi dan angin matahari, sehingga selalu menjauhi matahari." },
+        { diff: "hard", diffT: "Sukar", q: "Mengapa pengenalan spesies asing (eksotis) yang invasif ke dalam suatu wilayah pulau terisolasi dapat merusak keanekaragaman hayati asli?", a: ["Spesies asing akan langsung melakukan perkawinan silang dengan semua spesies lokal", "Spesies asing dapat berkompetisi secara berlebihan tanpa adanya predator alami lokal", "Spesies asing mengubah kadar oksigen di udara secara mendadak", "Spesies asing merangsang terjadinya gempa tektonik lokal akibat bobotnya"], c: 1, r: "Tanpa predator alami di ekosistem baru, spesies invasif membludak dan memonopoli makanan serta menyingkirkan fauna endemik." },
+        { diff: "hard", diffT: "Sukar", q: "Ekosistem yang tercemar pestisida DDT terus-menerus akan mengalami akumulasi racun tertinggi pada organisme di tingkat trofik tertentu (Biomagnifikasi). Organisme dengan racun tertinggi adalah...", a: ["Produsen (rumput) karena bersentuhan langsung", "Konsumen puncak (burung elang) yang berada di ujung rantai makanan", "Konsumen tingkat I (belalang) karena memakan rumput", "Dekomposer (jamur) karena menguraikan bangkai"], c: 1, r: "Biomagnifikasi: Konsentrasi polutan non-biodegradable berlipat ganda meningkat seiring tingginya posisi trofik rantai makanan." }
+    ];
+
+    // Fungsi Pengacak Array (Fisher-Yates Shuffle)
+    function shuffle(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+    }
+
+    // Mengacak susunan soal agar tidak bisa saling mencontek jawaban teman sebelah
+    const bankSoal = shuffle([...bankSoalRaw]);
+
+    // Render Soal ke Layar
+    const container = document.getElementById('questions-container');
+    bankSoal.forEach((item, index) => {
+        let optionsHTML = '';
+        item.a.forEach((opt, i) => {
+            optionsHTML += `
+                <div class="option-item">
+                    <label id="label-q${index}-${i}">
+                        <input type="radio" name="q${index}" value="${i}" onchange="updateProgress()">
+                        ${['A','B','C','D'][i]}. ${opt}
+                    </label>
+                </div>
+            `;
+        });
+
+        container.innerHTML += `
+            <div class="question-card" id="card-${index}">
+                <div class="q-number">
+                    <span>Soal Nomor ${index + 1}</span>
+                    <span class="badge ${item.diff}">${item.diffT}</span>
+                </div>
+                <div>${item.q}</div>
+                <div class="options-list">${optionsHTML}</div>
+                <div class="rationale" id="rat-${index}"><b>Pembahasan:</b> ${item.r}</div>
+            </div>
+        `;
+    });
+
+    // SISTEM PENGAMAN ANTI-CHEAT (Blokir Shortcut & Intimidasi)
+    document.onkeydown = function(e) {
+        // Blokir F12, Ctrl+Shift+I, Ctrl+Shift+J, Ctrl+U, Ctrl+C, Ctrl+V
+        if(e.keyCode == 123 || (e.ctrlKey && e.shiftKey && (e.keyCode == 73 || e.keyCode == 74)) || (e.ctrlKey && (e.keyCode == 85 || e.keyCode == 67 || e.keyCode == 86 || e.keyCode == 65))) {
+            alert("Aktivitas ilegal diblokir oleh sistem!");
+            return false;
+        }
+    };
+
+    // Deteksi Pindah Tab / Pindah Aplikasi
+    let cheatCount = 0;
+    const maxViolations = 3;
+
+    window.addEventListener('blur', () => {
+        cheatCount++;
+        document.getElementById('cheat-alert').innerHTML = `Pelanggaran: ${cheatCount}/${maxViolations}`;
+        
+        if (cheatCount >= maxViolations) {
+            document.getElementById('block-screen').style.display = 'flex';
+            clearInterval(countdown);
+        } else {
+            alert(`PERINGATAN KELUAR HALAMAN!\nJangan membuka tab/aplikasi lain saat ujian berjalan. (${cheatCount}/${maxViolations})`);
+        }
+    });
+
+    // Fitur Timer
+    let waktu = 60 * 60; // 60 Menit
+    const timerElement = document.getElementById('timer');
+    const countdown = setInterval(() => {
+        let menit = Math.floor(waktu / 60);
+        let detik = waktu % 60;
+        detik = detik < 10 ? '0' + detik : detik;
+        timerElement.innerHTML = `Waktu: ${menit}:${detik}`;
+        if (waktu <= 0) {
+            clearInterval(countdown);
+            alert("Waktu habis! Jawaban Anda otomatis dikirim.");
+            hitungSkor();
+        }
+        waktu--;
+    }, 1000);
+
+    // Hitung Live Tracker Soal Terjawab
+    function updateProgress() {
+        let terjawab = 0;
+        for (let i = 0; i < bankSoal.length; i++) {
+            if (document.querySelector(`input[name="q${i}"]:checked`)) terjawab++;
+        }
+        document.getElementById('progress').innerHTML = `Soal Terjawab: ${terjawab} / 30`;
+    }
+
+    // Kalkulasi Skor Akhir
+    function hitungSkor() {
+        // Lepas pengaman setelah selesai ujian agar siswa bisa melihat pembahasan
+        window.blur = null; 
+        clearInterval(countdown);
+        
+        let benar = 0;
+
+        bankSoal.forEach((item, index) => {
+            const terpilih = document.querySelector(`input[name="q${index}"]:checked`);
+            const penjelasan = document.getElementById(`rat-${index}`);
+            penjelasan.style.display = 'block';
+
+            if (terpilih) {
+                let nilaiUser = parseInt(terpilih.value);
+                if (nilaiUser === item.c) {
+                    benar++;
+                    document.getElementById(`label-q${index}-${nilaiUser}`).classList.add('correct-ans');
+                } else {
+                    document.getElementById(`label-q${index}-${nilaiUser}`).classList.add('wrong-ans');
+                    document.getElementById(`label-q${index}-${item.c}`).classList.add('correct-ans');
+                }
+            } else {
+                document.getElementById(`label-q${index}-${item.c}`).classList.add('correct-ans');
+                document.getElementById(id=`card-${index}`).style.border = "2px solid var(--danger)";
+            }
+        });
+
+        let nilaiAkhir = Math.round((benar / bankSoal.length) * 100);
+        const resultBox = document.getElementById('result-box');
+        resultBox.style.display = 'block';
+        resultBox.innerHTML = `
+            UJIAN SELESAI KIRIM!<br>
+            <span style="font-size: 36px; color: var(--primary);">Nilai Anda: ${nilaiAkhir} / 100</span><br>
+            <span style="font-size: 16px; font-weight: normal; color: var(--dark)">
+                Jawaban Benar: ${benar} | Salah/Kosong: ${bankSoal.length - benar}
+            </span>
+        `;
+        
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        document.querySelector('.btn-submit').style.display = 'none';
+    }
+</script>
+
+</body>
+</html>
